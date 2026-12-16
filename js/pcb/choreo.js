@@ -14,8 +14,8 @@
  * Orientation convention (see SPEC): q = Rz(rz) · Ry(ry) · Rx(rx) · Ry_local(spin).
  * Angles are interpolated as numbers so authored paths (full turns, flips) stay exact.
  */
-import * as THREE from 'three';
-import { CAMERA_DISTANCE, FOV } from './scene.js?v=2';
+import * as THREE from '../vendor/three/three.module.min.js';
+import { CAMERA_DISTANCE } from './scene.js?v=3';
 
 const D2R = Math.PI / 180;
 const Y_AXIS = new THREE.Vector3(0, 1, 0);
@@ -30,10 +30,6 @@ export function poseQuaternion(p, out = new THREE.Quaternion()) {
   return out.multiply(_q);
 }
 
-const num = (el, name, dflt) => {
-  const v = parseFloat(el.getAttribute(`data-pcb-${name}`));
-  return Number.isFinite(v) ? v : dflt;
-};
 const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smoother = (x) => x * x * x * (x * (x * 6 - 15) + 10);
 const lerp = (a, b, t) => a + (b - a) * t;
@@ -45,25 +41,17 @@ export class Choreo {
     this.dwell = dwell;
     this.travelOpacity = travelOpacity;
     this.slots = [];
-    this.last = { pair: null, t: 0 };
+    this.last = { pair: null, t: 0, e: 0 }; // e: 0 resting in pair[0], 1 arrived in pair[1]
   }
 
-  /** Re-read every slot's document geometry and pose. Call on resize / layout change. */
-  measure() {
-    const sy = window.scrollY, sx = window.scrollX;
-    this.slots = [...document.querySelectorAll('[data-pcb-slot]')]
-      .map((el) => {
-        const r = el.getBoundingClientRect();
-        if (r.width < 2 || r.height < 2) return null;
-        const pose = {
-          rx: num(el, 'rx', 60), spin: num(el, 'spin', 0), ry: num(el, 'ry', 0), rz: num(el, 'rz', 0),
-          explode: clamp01(num(el, 'explode', 0)), fit: num(el, 'fit', 0.9), opacity: clamp01(num(el, 'opacity', 1)),
-        };
-        const model = el.getAttribute('data-pcb-model') || 'pcb';
-        const fit = this.fitFor(pose, r.width, r.height, model, innerHeight);
-        return { name: el.getAttribute('data-pcb-slot'), model, el, cx: r.left + sx + r.width / 2, cy: r.top + sy + r.height / 2, w: r.width, h: r.height, pose, ...fit };
-      })
-      .filter(Boolean)
+  /**
+   * Take the page's slots (plain data from slots.js: name, model, centre and size in document px,
+   * pose) and fit the model into each. `upp`: world units per CSS px (the camera's, see scene.js).
+   * Call on resize / layout change, and when the camera's viewer distance changes.
+   */
+  setSlots(slots, upp) {
+    this.slots = slots
+      .map((sl) => ({ ...sl, ...this.fitFor(sl.pose, sl.w, sl.h, sl.model, upp) }))
       .sort((a, b) => a.cy - b.cy);
   }
 
@@ -73,7 +61,7 @@ export class Choreo {
    * composites (a phone standing in front of a laptop), so the size is refined a few times with
    * each point magnified by CAMERA_DISTANCE / (CAMERA_DISTANCE - its depth in world units).
    */
-  fitFor(pose, w, h, model = 'pcb', vh = 900) {
+  fitFor(pose, w, h, model = 'pcb', upp = 1) {
     const q = poseQuaternion(pose);
     const key = `${model}:${pose.explode}`;
     if (!this.hulls.has(key)) this.hulls.set(key, this.hull(model, pose.explode));
@@ -83,7 +71,6 @@ export class Choreo {
       _v.set(pts[i], pts[i + 1], pts[i + 2]).applyQuaternion(q);
       rot[i] = _v.x; rot[i + 1] = _v.y; rot[i + 2] = _v.z;
     }
-    const upp = (2 * CAMERA_DISTANCE * Math.tan((FOV * Math.PI) / 360)) / vh; // world units per CSS px
     let s = 0, x0, x1, y0, y1;
     for (let pass = 0; pass < 4; pass++) {
       const k = s * upp; // world units per mm at the current size (0 on the first, orthographic pass)
@@ -99,20 +86,20 @@ export class Choreo {
   }
 
   /** Target state for the current scroll position. Screen coordinates in CSS px. */
-  target(scrollY, vw, vh) {
+  target(scrollX, scrollY, vw, vh) {
     const S = this.slots;
     if (!S.length) return null;
     const focus = scrollY + vh / 2;
-    const screen = (sl) => ({ x: sl.cx - window.scrollX, y: sl.cy - scrollY });
+    const screen = (sl) => ({ x: sl.cx - scrollX, y: sl.cy - scrollY });
     const pack = (sl, x, y, opacity, pair, t) => ({ x, y, s: sl.s, ox: sl.ox, oy: sl.oy, ...sl.pose, opacity, pair, t, model: sl.model });
 
     if (focus <= S[0].cy || S.length === 1) {
-      const p = screen(S[0]); this.last = { pair: [S[0].name], t: 0 };
+      const p = screen(S[0]); this.last = { pair: [S[0].name], t: 0, e: 0 };
       return pack(S[0], p.x, p.y, S[0].pose.opacity, this.last.pair, 0);
     }
     const n = S.length - 1;
     if (focus >= S[n].cy) {
-      const p = screen(S[n]); this.last = { pair: [S[n].name], t: 1 };
+      const p = screen(S[n]); this.last = { pair: [S[n].name], t: 1, e: 1 };
       return pack(S[n], p.x, p.y, S[n].pose.opacity, this.last.pair, 1);
     }
     let i = 0;
@@ -144,7 +131,7 @@ export class Choreo {
     }
     out.pair = [A.name, B.name];
     out.t = t;
-    this.last = { pair: out.pair, t };
+    this.last = { pair: out.pair, t, e };
     return out;
   }
 }
