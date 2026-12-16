@@ -9,7 +9,7 @@
  * optionally scales it, and places it: with `anchor` ([0..1]^3 of its turned box) the anchor
  * point lands on `at` (mm); without, the model's origin does.
  */
-import * as THREE from 'three';
+import * as THREE from '../vendor/three/three.module.min.js';
 
 const D2R = Math.PI / 180;
 const _v = new THREE.Vector3();

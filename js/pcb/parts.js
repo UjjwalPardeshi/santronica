@@ -3,9 +3,9 @@
  * and one instance record per visible piece, all in board-model space:
  * the board lies in X–Z, component side +Y, board top surface at y = 0.8 mm.
  */
-import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/RoundedBoxGeometry.js';
-import { PARTS, footprint, xf } from './layout.js?v=2';
+import * as THREE from '../vendor/three/three.module.min.js';
+import { RoundedBoxGeometry } from '../vendor/three/addons/RoundedBoxGeometry.js?v=3';
+import { PARTS, footprint, xf } from './layout.js?v=3';
 
 const TOP = 0.8;
 const V = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
