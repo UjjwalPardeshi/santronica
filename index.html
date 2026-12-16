@@ -29,14 +29,17 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <script>
+    /* Live 3D only with WebGL, no reduced motion, no Save-Data and more than a 2-core, 2 GB device.
+       No WebGL context is made here: that would hold up the first paint. A GPU that turns out to be
+       unusable later sets .pcb-failed instead (js/pcb3d.js). */
     (function (d) {
       var h = d.documentElement; h.classList.add("js");
       try {
         var rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var sd = navigator.connection && navigator.connection.saveData;
-        var c = d.createElement("canvas");
-        var gl = c.getContext("webgl2") || c.getContext("webgl");
-        if (gl && !rm && !sd) h.classList.add("pcb"); else h.classList.add("pcb-off");
+        var gl = !!(window.WebGL2RenderingContext || window.WebGLRenderingContext);
+        var weak = (navigator.hardwareConcurrency || 8) <= 2 && (navigator.deviceMemory || 8) <= 2;
+        if (gl && !rm && !sd && !weak) h.classList.add("pcb"); else h.classList.add("pcb-off");
       } catch (e) { h.classList.add("pcb-off"); }
     })(document);
   </script>
