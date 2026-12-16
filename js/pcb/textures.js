@@ -6,8 +6,9 @@
  * The same painter runs once per channel with a different "ink" table, so every
  * channel lines up pixel-for-pixel.
  */
-import * as THREE from 'three';
-import { BOARD, PARTS, footprint, xf, TRACES, VIAS, KEEPOUTS, ISLANDS, IS_REGION, SILK_TEXT, TEST_POINTS, FIDUCIALS, LABEL } from './layout.js?v=2';
+import * as THREE from '../vendor/three/three.module.min.js';
+import { BOARD, PARTS, footprint, xf, TRACES, VIAS, KEEPOUTS, ISLANDS, IS_REGION, SILK_TEXT, TEST_POINTS, FIDUCIALS, LABEL } from './layout.js?v=3';
+import { makeCanvas } from './canvas.js?v=3';
 
 const FONT = '"Inter", "Helvetica Neue", Arial, sans-serif';
 
@@ -26,11 +27,6 @@ function inks(channel, pal) {
 }
 
 /* ---------------------------------------------------------------- helpers */
-function makeCanvas(w, h) {
-  const c = document.createElement('canvas');
-  c.width = w; c.height = h;
-  return c;
-}
 
 class Painter {
   constructor(ctx, s, mirror) {
@@ -352,27 +348,36 @@ function toTexture(canvas, srgb, anisotropy) {
   return t;
 }
 
-/** Build all board textures. `res` = canvas width in px for the top side. */
-export function buildBoardTextures({ res = 2048, palette = 'green', anisotropy = 8 } = {}) {
+/**
+ * The board's textures as a list of small jobs (each paints one channel), so a loader can run
+ * them in separate tasks. `result` fills in as the jobs run. `res` = top-side canvas width in px.
+ */
+export function boardTextureJobs({ res = 2048, palette = 'green', anisotropy = 8 } = {}) {
   const pal = PALETTES[palette] || PALETTES.green;
   const w = res, h = Math.round((res * BOARD.h) / BOARD.w);
-  const top = {}, bottom = {};
-
-  const colorTop = channelCanvas(paintTop, 'color', pal, w, h, false);
-  grain(colorTop.getContext('2d'), 7);
-  top.color = toTexture(colorTop, true, anisotropy);
-  const bumpTop = softBlur(channelCanvas(paintTop, 'bump', pal, w, h, false), res / 1400);
-  top.rmb = toTexture(packRMB(bumpTop, channelCanvas(paintTop, 'rough', pal, w, h, false), channelCanvas(paintTop, 'metal', pal, w, h, false)), false, anisotropy);
-  top.ao = toTexture(paintAO(Math.round(w / 2), Math.round(h / 2)), false, 1);
-
   const bw = Math.round(res * 0.5), bh = Math.round((bw * BOARD.h) / BOARD.w);
-  const colorBot = channelCanvas(paintBottom, 'color', pal, bw, bh, true);
-  grain(colorBot.getContext('2d'), 6);
-  bottom.color = toTexture(colorBot, true, anisotropy);
-  const bumpBot = softBlur(channelCanvas(paintBottom, 'bump', pal, bw, bh, true), res / 2800);
-  bottom.rmb = toTexture(packRMB(bumpBot, channelCanvas(paintBottom, 'rough', pal, bw, bh, true), channelCanvas(paintBottom, 'metal', pal, bw, bh, true)), false, anisotropy);
+  const top = {}, bottom = {}, c = {};
+  const jobs = [
+    () => { const cv = channelCanvas(paintTop, 'color', pal, w, h, false); grain(cv.getContext('2d'), 7); top.color = toTexture(cv, true, anisotropy); },
+    () => { c.bump = softBlur(channelCanvas(paintTop, 'bump', pal, w, h, false), res / 1400); },
+    () => { c.rough = channelCanvas(paintTop, 'rough', pal, w, h, false); },
+    () => { c.metal = channelCanvas(paintTop, 'metal', pal, w, h, false); },
+    () => { top.rmb = toTexture(packRMB(c.bump, c.rough, c.metal), false, anisotropy); c.bump = c.rough = c.metal = null; },
+    () => { top.ao = toTexture(paintAO(Math.round(w / 2), Math.round(h / 2)), false, 1); },
+    () => { const cv = channelCanvas(paintBottom, 'color', pal, bw, bh, true); grain(cv.getContext('2d'), 6); bottom.color = toTexture(cv, true, anisotropy); },
+    () => { c.bbump = softBlur(channelCanvas(paintBottom, 'bump', pal, bw, bh, true), res / 2800); },
+    () => { c.brough = channelCanvas(paintBottom, 'rough', pal, bw, bh, true); },
+    () => { c.bmetal = channelCanvas(paintBottom, 'metal', pal, bw, bh, true); },
+    () => { bottom.rmb = toTexture(packRMB(c.bbump, c.brough, c.bmetal), false, anisotropy); c.bbump = c.brough = c.bmetal = null; },
+  ];
+  return { result: { top, bottom, palette: pal }, jobs };
+}
 
-  return { top, bottom, palette: pal };
+/** Build all board textures in one go. */
+export function buildBoardTextures(opts = {}) {
+  const { result, jobs } = boardTextureJobs(opts);
+  for (const job of jobs) job();
+  return result;
 }
 
 /* ------------------------------------------------- small decal textures */

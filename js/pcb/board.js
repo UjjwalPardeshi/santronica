@@ -2,10 +2,10 @@
  * Assembles the PCB: substrate (top / bottom / FR-4 edge / plated holes) and
  * every instanced component kind. Owns the exploded-view animation.
  */
-import * as THREE from 'three';
-import { BOARD, PARTS } from './layout.js?v=2';
-import { createMaterials, createGeometries, buildInstances, partLiftTable, MARK_CELLS } from './parts.js?v=2';
-import { buildBoardTextures, buildEdgeTexture, buildMarkAtlas, buildEcapTopTexture, buildModuleTexture } from './textures.js?v=2';
+import * as THREE from '../vendor/three/three.module.min.js';
+import { BOARD, PARTS } from './layout.js?v=3';
+import { createMaterials, createGeometries, buildInstances, partLiftTable, MARK_CELLS } from './parts.js?v=3';
+import { buildBoardTextures, buildEdgeTexture, buildMarkAtlas, buildEcapTopTexture, buildModuleTexture } from './textures.js?v=3';
 
 // kind -> [geometry, material, castShadow]
 const KINDS = {
@@ -83,7 +83,8 @@ function markCells() {
 }
 
 export class PcbModel {
-  constructor({ texRes = 2048, palette = 'green', anisotropy = 8 } = {}) {
+  /** `textures`: the board's textures already painted (see boardTextureJobs), else painted here. */
+  constructor({ texRes = 2048, palette = 'green', anisotropy = 8, textures = null } = {}) {
     this.group = new THREE.Group();        // scaled/rotated by the choreography
     this.lastExplode = -1;
     const mats = (this.materials = createMaterials());
@@ -91,7 +92,7 @@ export class PcbModel {
 
     // Board substrate
     const t0 = performance.now();
-    const tex = (this.textures = buildBoardTextures({ res: texRes, palette, anisotropy }));
+    const tex = (this.textures = textures || buildBoardTextures({ res: texRes, palette, anisotropy }));
     this.texMs = Math.round(performance.now() - t0);
     const shape = boardShape();
     this.topMat = new THREE.MeshPhysicalMaterial({

@@ -5,8 +5,9 @@
  * convention: lid (top face) +Y, top edge -Z. explode: the lid lifts and the balls drop,
  * revealing the bare silicon die on the substrate.
  */
-import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/RoundedBoxGeometry.js';
+import * as THREE from '../../vendor/three/three.module.min.js';
+import { RoundedBoxGeometry } from '../../vendor/three/addons/RoundedBoxGeometry.js?v=3';
+import { makeCanvas } from '../canvas.js?v=3';
 
 // Dimensions in mm.
 const SUB = 35, SUB_T = 1.2, SUB_R = 0.25;
@@ -38,11 +39,7 @@ const clamp01 = (x) => Math.min(1, Math.max(0, x));
 const smootherstep = (x) => { const t = clamp01(x); return t * t * t * (t * (t * 6 - 15) + 10); };
 const hash = (i) => { const s = Math.sin(i * 127.1 + 311.7) * 43758.5453; return s - Math.floor(s); };
 
-function canvas(px) {
-  const c = document.createElement('canvas');
-  c.width = c.height = px;
-  return c;
-}
+const canvas = (px) => makeCanvas(px, px);
 
 function tex(c, aniso, srgb) {
   const t = new THREE.CanvasTexture(c);

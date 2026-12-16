@@ -3,8 +3,9 @@
  * screen, glass back with a two-lens camera plateau. Lies in the XZ plane, screen +Y,
  * top edge -Z. Explode floats the front glass off the frame and the back parts off the body.
  */
-import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/RoundedBoxGeometry.js';
+import * as THREE from '../../vendor/three/three.module.min.js';
+import { RoundedBoxGeometry } from '../../vendor/three/addons/RoundedBoxGeometry.js?v=3';
+import { makeCanvas } from '../canvas.js?v=3';
 
 const W = 71.5, H = 147, T = 7.8;   // body, mm
 const R = 10;                       // plan corner radius of the body
@@ -258,9 +259,7 @@ function paintScreen(ctx) {
 
 function makeScreenTexture(texRes, anisotropy) {
   const h = texRes, w = Math.round((texRes * LW) / LH);
-  const canvas = document.createElement('canvas');
-  canvas.width = w;
-  canvas.height = h;
+  const canvas = makeCanvas(w, h);
   const ctx = canvas.getContext('2d');
   const s = h / LH;
   ctx.setTransform(s, 0, 0, s, 0, 0);

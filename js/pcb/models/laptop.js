@@ -6,8 +6,9 @@
  * Orientation: base lies in XZ (keyboard faces +Y), hinge along the back edge (-Z), the screen
  * faces +Z at pose rx=0.
  */
-import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/RoundedBoxGeometry.js';
+import * as THREE from '../../vendor/three/three.module.min.js';
+import { RoundedBoxGeometry } from '../../vendor/three/addons/RoundedBoxGeometry.js?v=3';
+import { makeCanvas } from '../canvas.js?v=3';
 
 const BASE = { w: 304, d: 212, h: 14, r: 3.2 };
 const LID = { w: 304, len: 212, t: 6, r: 2.2 };
@@ -255,8 +256,7 @@ export class LaptopModel {
     const screenGeo = this.geo(new THREE.PlaneGeometry(SCREEN.w, SCREEN.h).rotateX(Math.PI / 2).translate(0, SCREEN_Y, zMid));
 
     const texW = texRes, texH = Math.round(texRes / 1.6);
-    const canvas = document.createElement('canvas');
-    canvas.width = texW; canvas.height = texH;
+    const canvas = makeCanvas(texW, texH);
     paintScreen(canvas);
     const tex = this.track(new THREE.CanvasTexture(canvas));
     tex.colorSpace = THREE.SRGBColorSpace;

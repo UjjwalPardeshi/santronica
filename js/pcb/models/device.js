@@ -6,8 +6,9 @@
  *
  * Model space in mm. Front (window) = +Y, top = -Z.
  */
-import * as THREE from 'three';
-import { RoundedBoxGeometry } from 'three/addons/RoundedBoxGeometry.js';
+import * as THREE from '../../vendor/three/three.module.min.js';
+import { RoundedBoxGeometry } from '../../vendor/three/addons/RoundedBoxGeometry.js?v=3';
+import { makeCanvas } from '../canvas.js?v=3';
 
 const BEVEL = 1.5;
 const BODY_Y = [-30, 20];        // housing tube: back face to lid seat
@@ -30,7 +31,7 @@ const DIGIT_SEGS = { 0: 'abcdef', 1: 'bc', 2: 'abdeg', 3: 'abcdg', 4: 'bcfg', 5:
 const CHIPS = [[-30, -10], [-12, 8], [20, -14], [34, 12], [-40, 18], [8, -24], [-4, 20]];
 
 const clamp01 = (v) => Math.min(1, Math.max(0, v));
-const canvas = (w, h) => { const c = document.createElement('canvas'); c.width = Math.round(w); c.height = Math.round(h); return c; };
+const canvas = (w, h) => makeCanvas(w, h);
 
 // Painted canvases are shared by every instance at the same resolution: only the first build paints.
 const paintCache = new Map();
