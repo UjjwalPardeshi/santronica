@@ -607,16 +607,19 @@
   }
 }
 
-/* Hero still: a render of the hero scene cropped to the objects. Contained in 98% of the slot,
-   it lands where the live scene is fitted (fit 0.98, centred), so the swap from still to live
-   doesn't jump. It covers the canvas while that fades in, then steps aside; without a live
-   scene (no JS, reduced motion, no WebGL, failure) it stays as the hero image. */
+/* Hero still: the live scene's own render (tools/render-hero-still.py) of the box it is fitted to
+   (fit 0.98 of the slot, centred) plus --still-pad of that box on every side, where perspective
+   pushes the nearest objects. Placed on that same padded box, it lands where the live scene
+   draws, so the swap from still to live can't be seen. It covers the canvas while that fades in,
+   then steps aside; without a live scene (no JS, reduced motion, no WebGL, failure) it stays as
+   the hero image. Keep --still-pad in step with PAD in the render script. */
 .pcb-poster {
+  --still-pad: 0.1;
   position: absolute;
-  left: 1%;
-  top: 1%;
-  width: 98%;
-  height: 98%;
+  left: calc(1% - 98% * var(--still-pad));
+  top: calc(1% - 98% * var(--still-pad));
+  width: calc(98% * (1 + 2 * var(--still-pad)));
+  height: calc(98% * (1 + 2 * var(--still-pad)));
   max-width: none;
   object-fit: contain;
   pointer-events: none;
