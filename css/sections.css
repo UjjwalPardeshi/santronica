@@ -520,6 +520,12 @@
   pointer-events: none;
 }
 
+/* A still's padding reaches past its slot, and on phones past the window (full-width slots).
+   Clip it at the window's edges, as the live canvas is, so it can't widen the page. */
+main {
+  overflow-x: clip;
+}
+
 .pcb-slot-wrapper,
 .hero-pcb-slot {
   position: relative;
@@ -607,19 +613,22 @@
   }
 }
 
-/* Hero still: the live scene's own render (tools/render-hero-still.py) of the box it is fitted to
-   (fit 0.98 of the slot, centred) plus --still-pad of that box on every side, where perspective
-   pushes the nearest objects. Placed on that same padded box, it lands where the live scene
-   draws, so the swap from still to live can't be seen. It covers the canvas while that fades in,
-   then steps aside; without a live scene (no JS, reduced motion, no WebGL, failure) it stays as
-   the hero image. Keep --still-pad in step with PAD in the render script. */
+/* Stills: in every slot, the live scene's own render (tools/render-stills.py; a <picture> with one
+   per kind of window) of the box the object is fitted to (--fit of the slot, centred; the slot's
+   data-pcb-fit) plus --still-pad of that box on every side, as far as perspective pushes the
+   nearest objects (the script writes both on each <img>). Placed on that same padded box, a still
+   lands where the live scene draws, so the swap from still to live can't be seen. They cover the
+   canvas while it fades in, then step aside (js/pcb3d.js hides the section ones once faded);
+   without a live scene (no JS, reduced motion, no WebGL, failure) the hero's stays as the hero
+   image and the section stages collapse. */
 .pcb-poster {
+  --fit: 0.9;
   --still-pad: 0.1;
   position: absolute;
-  left: calc(1% - 98% * var(--still-pad));
-  top: calc(1% - 98% * var(--still-pad));
-  width: calc(98% * (1 + 2 * var(--still-pad)));
-  height: calc(98% * (1 + 2 * var(--still-pad)));
+  left: calc(50% - 50% * var(--fit) * (1 + 2 * var(--still-pad)));
+  top: calc(50% - 50% * var(--fit) * (1 + 2 * var(--still-pad)));
+  width: calc(100% * var(--fit) * (1 + 2 * var(--still-pad)));
+  height: calc(100% * var(--fit) * (1 + 2 * var(--still-pad)));
   max-width: none;
   object-fit: contain;
   pointer-events: none;
