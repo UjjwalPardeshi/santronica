@@ -1,0 +1,230 @@
+{
+  "fingerprint": "1715934fc3458320d9680a0281b3316ba752486b84adf88c419220a45bc1cdef",
+  "render": "capture=0.3 pad=0.05+0.05n margin=0.02 dsf=2 fov=24 webp=82 layouts=narrow:390x760:(max-width: 600px),medium:820x1000:(max-width: 1024px),default:1440x760:None",
+  "stills": {
+    "hero-narrow": {
+      "file": "images/stills/hero-narrow.webp",
+      "version": 1,
+      "size": [
+        912,
+        584
+      ],
+      "pad": 0.15,
+      "camera": [
+        5.096,
+        0.0,
+        0.751
+      ]
+    },
+    "services-narrow": {
+      "file": "images/stills/services-narrow.webp",
+      "version": 1,
+      "size": [
+        756,
+        447
+      ],
+      "pad": 0.05,
+      "camera": [
+        5.202,
+        0.0,
+        0.0
+      ]
+    },
+    "software-narrow": {
+      "file": "images/stills/software-narrow.webp",
+      "version": 1,
+      "size": [
+        816,
+        557
+      ],
+      "pad": 0.1,
+      "camera": [
+        5.259,
+        0.0,
+        0.0
+      ]
+    },
+    "showcase-narrow": {
+      "file": "images/stills/showcase-narrow.webp",
+      "version": 1,
+      "size": [
+        709,
+        400
+      ],
+      "pad": 0.05,
+      "camera": [
+        5.549,
+        0.0,
+        0.0
+      ]
+    },
+    "hero-medium": {
+      "file": "images/stills/hero-medium.webp",
+      "version": 1,
+      "size": [
+        1683,
+        1070
+      ],
+      "pad": 0.15,
+      "camera": [
+        3.634,
+        0.0,
+        0.304
+      ]
+    },
+    "services-medium": {
+      "file": "images/stills/services-medium.webp",
+      "version": 1,
+      "size": [
+        1473,
+        887
+      ],
+      "pad": 0.05,
+      "camera": [
+        3.514,
+        0.0,
+        0.0
+      ]
+    },
+    "software-medium": {
+      "file": "images/stills/software-medium.webp",
+      "version": 1,
+      "size": [
+        1456,
+        968
+      ],
+      "pad": 0.1,
+      "camera": [
+        3.877,
+        0.0,
+        0.0
+      ]
+    },
+    "showcase-medium": {
+      "file": "images/stills/showcase-medium.webp",
+      "version": 1,
+      "size": [
+        1463,
+        832
+      ],
+      "pad": 0.05,
+      "camera": [
+        3.536,
+        0.0,
+        0.0
+      ]
+    },
+    "hero": {
+      "file": "images/stills/hero.webp",
+      "version": 1,
+      "size": [
+        1514,
+        959
+      ],
+      "pad": 0.15,
+      "camera": [
+        3.07,
+        0.52,
+        0.073
+      ]
+    },
+    "why": {
+      "file": "images/stills/why.webp",
+      "version": 1,
+      "size": [
+        657,
+        578
+      ],
+      "pad": 0.05,
+      "camera": [
+        5.984,
+        0.944,
+        0.0
+      ]
+    },
+    "services": {
+      "file": "images/stills/services.webp",
+      "version": 1,
+      "size": [
+        878,
+        522
+      ],
+      "pad": 0.05,
+      "camera": [
+        4.479,
+        -0.707,
+        0.0
+      ]
+    },
+    "software": {
+      "file": "images/stills/software.webp",
+      "version": 1,
+      "size": [
+        958,
+        645
+      ],
+      "pad": 0.1,
+      "camera": [
+        4.479,
+        0.707,
+        0.0
+      ]
+    },
+    "industries": {
+      "file": "images/stills/industries.webp",
+      "version": 1,
+      "size": [
+        632,
+        587
+      ],
+      "pad": 0.05,
+      "camera": [
+        6.222,
+        0.982,
+        0.0
+      ]
+    },
+    "showcase": {
+      "file": "images/stills/showcase.webp",
+      "version": 1,
+      "size": [
+        823,
+        466
+      ],
+      "pad": 0.05,
+      "camera": [
+        4.777,
+        -0.754,
+        0.0
+      ]
+    },
+    "deliverables": {
+      "file": "images/stills/deliverables.webp",
+      "version": 1,
+      "size": [
+        787,
+        535
+      ],
+      "pad": 0.05,
+      "camera": [
+        4.999,
+        0.789,
+        0.0
+      ]
+    },
+    "process": {
+      "file": "images/stills/process.webp",
+      "version": 1,
+      "size": [
+        595,
+        573
+      ],
+      "pad": 0.05,
+      "camera": [
+        6.608,
+        -1.043,
+        0.0
+      ]
+    }
+  }
+}

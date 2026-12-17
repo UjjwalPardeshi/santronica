@@ -29,7 +29,7 @@
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
   <script>
-    /* Live 3D only with WebGL, no reduced motion, no Save-Data and more than a 2-core, 2 GB device.
+    /* Live 3D only with WebGL 2, no reduced motion, no Save-Data and more than a 2-core, 2 GB device.
        No WebGL context is made here: that would hold up the first paint. A GPU that turns out to be
        unusable later sets .pcb-failed instead (js/pcb3d.js). */
     (function (d) {
@@ -37,7 +37,7 @@
       try {
         var rm = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         var sd = navigator.connection && navigator.connection.saveData;
-        var gl = !!(window.WebGL2RenderingContext || window.WebGLRenderingContext);
+        var gl = !!window.WebGL2RenderingContext;
         var weak = (navigator.hardwareConcurrency || 8) <= 2 && (navigator.deviceMemory || 8) <= 2;
         if (gl && !rm && !sd && !weak) h.classList.add("pcb"); else h.classList.add("pcb-off");
       } catch (e) { h.classList.add("pcb-off"); }
@@ -47,7 +47,7 @@
   <link rel="preload" href="fonts/geist-mono-variable.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="css/base.css?v=5">
   <link rel="stylesheet" href="css/layout.css?v=7">
-  <link rel="stylesheet" href="css/sections.css?v=9">
+  <link rel="stylesheet" href="css/sections.css?v=10">
   <script type="application/ld+json">
   {
     "@context": "https://schema.org",
@@ -115,8 +115,7 @@
           </div>
         </div>
         <div class="hero-pcb-slot">
-          <div class="pcb-slot" data-pcb-slot="hero" data-pcb-model="suite" data-pcb-rx="22" data-pcb-spin="-10" data-pcb-ry="0" data-pcb-rz="0" data-pcb-explode="0" data-pcb-fit="0.98" data-pcb-opacity="1" aria-hidden="true"></div>
-          <img class="pcb-poster" src="images/hero-suite.webp?v=2" alt="" width="1396" height="884" fetchpriority="high" decoding="async">
+          <div class="pcb-slot" data-pcb-slot="hero" data-pcb-model="suite" data-pcb-rx="22" data-pcb-spin="-10" data-pcb-ry="0" data-pcb-rz="0" data-pcb-explode="0" data-pcb-fit="0.98" data-pcb-opacity="1" aria-hidden="true"><picture><source media="(max-width: 600px)" srcset="images/stills/hero-narrow.webp?v=1" width="912" height="584" data-pcb-camera="5.096 0.000 0.751"><source media="(max-width: 1024px)" srcset="images/stills/hero-medium.webp?v=1" width="1683" height="1070" data-pcb-camera="3.634 0.000 0.304"><img class="pcb-poster" data-still="hero" data-pcb-camera="3.070 0.520 0.073" src="images/stills/hero.webp?v=1" alt="" width="1514" height="959" style="--fit:0.98;--still-pad:0.15" fetchpriority="high" decoding="async"></picture></div>
         </div>
       </div>
       <nav class="container hero-index reveal" aria-label="Services at a glance">
@@ -190,7 +189,7 @@
             <p class="section-lead reveal">We are an experienced team working in niche areas of new product design, testing and consulting, providing customized solutions at any stage of your project to meet your business needs.</p>
           </div>
           <div class="pcb-slot-wrapper">
-            <div class="pcb-slot" data-pcb-slot="why" data-pcb-model="chip" data-pcb-rx="60" data-pcb-spin="-22" data-pcb-ry="0" data-pcb-rz="0" data-pcb-explode="0" data-pcb-fit="0.78" data-pcb-opacity="1" aria-hidden="true"></div>
+            <div class="pcb-slot" data-pcb-slot="why" data-pcb-model="chip" data-pcb-rx="60" data-pcb-spin="-22" data-pcb-ry="0" data-pcb-rz="0" data-pcb-explode="0" data-pcb-fit="0.78" data-pcb-opacity="1" aria-hidden="true"><picture><img class="pcb-poster" data-still="why" data-pcb-camera="5.984 0.944 0.000" src="images/stills/why.webp?v=1" alt="" width="657" height="578" style="--fit:0.78;--still-pad:0.05" loading="lazy" decoding="async"></picture></div>
           </div>
         </div>
         <div class="why-media">
@@ -227,7 +226,7 @@
             <h2 class="reveal">Every layer of your product, one accountable team</h2>
           </div>
           <div class="pcb-slot-wrapper pcb-slot-wrapper--stage">
-            <div class="pcb-slot" data-pcb-slot="services" data-pcb-model="pcb" data-pcb-rx="30" data-pcb-spin="-30" data-pcb-ry="0" data-pcb-rz="0" data-pcb-explode="1" data-pcb-fit="0.96" data-pcb-opacity="1" aria-hidden="true"></div>
+            <div class="pcb-slot" data-pcb-slot="services" data-pcb-model="pcb" data-pcb-rx="30" data-pcb-spin="-30" data-pcb-ry="0" data-pcb-rz="0" data-pcb-explode="1" data-pcb-fit="0.96" data-pcb-opacity="1" aria-hidden="true"><picture><source media="(max-width: 600px)" srcset="images/stills/services-narrow.webp?v=1" width="756" height="447" data-pcb-camera="5.202 0.000 0.000"><source media="(max-width: 1024px)" srcset="images/stills/services-medium.webp?v=1" width="1473" height="887" data-pcb-camera="3.514 0.000 0.000"><img class="pcb-poster" data-still="services" data-pcb-camera="4.479 -0.707 0.000" src="images/stills/services.webp?v=1" alt="" width="878" height="522" style="--fit:0.96;--still-pad:0.05" loading="lazy" decoding="async"></picture></div>
           </div>
         </div>
         <div class="grid pillars">
@@ -328,7 +327,7 @@
             <p class="section-lead reveal">Beyond the board, we design and build the software your business runs on: mobile and web apps, custom platforms, AI and automation, or a dedicated team that works as part of yours.</p>
           </div>
           <div class="pcb-slot-wrapper pcb-slot-wrapper--stage">
-            <div class="pcb-slot" data-pcb-slot="software" data-pcb-model="duo" data-pcb-rx="16" data-pcb-spin="-18" data-pcb-ry="0" data-pcb-rz="0" data-pcb-explode="0" data-pcb-fit="0.96" data-pcb-opacity="1" aria-hidden="true"></div>
+            <div class="pcb-slot" data-pcb-slot="software" data-pcb-model="duo" data-pcb-rx="16" data-pcb-spin="-18" data-pcb-ry="0" data-pcb-rz="0" data-pcb-explode="0" data-pcb-fit="0.96" data-pcb-opacity="1" aria-hidden="true"><picture><source media="(max-width: 600px)" srcset="images/stills/software-narrow.webp?v=1" width="816" height="557" data-pcb-camera="5.259 0.000 0.000"><source media="(max-width: 1024px)" srcset="images/stills/software-medium.webp?v=1" width="1456" height="968" data-pcb-camera="3.877 0.000 0.000"><img class="pcb-poster" data-still="software" data-pcb-camera="4.479 0.707 0.000" src="images/stills/software.webp?v=1" alt="" width="958" height="645" style="--fit:0.96;--still-pad:0.1" loading="lazy" decoding="async"></picture></div>
           </div>
         </div>
         <ul class="soft-list reveal" aria-label="Software services">
@@ -415,7 +414,7 @@
             <h2 class="reveal">Industries we engineer for</h2>
           </div>
           <div class="pcb-slot-wrapper">
-            <div class="pcb-slot" data-pcb-slot="industries" data-pcb-model="device" data-pcb-rx="84" data-pcb-spin="0" data-pcb-ry="-26" data-pcb-rz="0" data-pcb-explode="0" data-pcb-fit="0.86" data-pcb-opacity="1" aria-hidden="true"></div>
+            <div class="pcb-slot" data-pcb-slot="industries" data-pcb-model="device" data-pcb-rx="84" data-pcb-spin="0" data-pcb-ry="-26" data-pcb-rz="0" data-pcb-explode="0" data-pcb-fit="0.86" data-pcb-opacity="1" aria-hidden="true"><picture><img class="pcb-poster" data-still="industries" data-pcb-camera="6.222 0.982 0.000" src="images/stills/industries.webp?v=1" alt="" width="632" height="587" style="--fit:0.86;--still-pad:0.05" loading="lazy" decoding="async"></picture></div>
           </div>
         </div>
         <div class="grid industries-grid">
@@ -456,7 +455,7 @@
             <h2 class="reveal">From bare concept to certified hardware</h2>
           </div>
           <div class="pcb-slot-wrapper pcb-slot-wrapper--stage">
-            <div class="pcb-slot" data-pcb-slot="showcase" data-pcb-model="pcb" data-pcb-rx="40" data-pcb-spin="26" data-pcb-ry="360" data-pcb-rz="0" data-pcb-explode="0" data-pcb-fit="0.9" data-pcb-opacity="1" aria-hidden="true"></div>
+            <div class="pcb-slot" data-pcb-slot="showcase" data-pcb-model="pcb" data-pcb-rx="40" data-pcb-spin="26" data-pcb-ry="360" data-pcb-rz="0" data-pcb-explode="0" data-pcb-fit="0.9" data-pcb-opacity="1" aria-hidden="true"><picture><source media="(max-width: 600px)" srcset="images/stills/showcase-narrow.webp?v=1" width="709" height="400" data-pcb-camera="5.549 0.000 0.000"><source media="(max-width: 1024px)" srcset="images/stills/showcase-medium.webp?v=1" width="1463" height="832" data-pcb-camera="3.536 0.000 0.000"><img class="pcb-poster" data-still="showcase" data-pcb-camera="4.777 -0.754 0.000" src="images/stills/showcase.webp?v=1" alt="" width="823" height="466" style="--fit:0.9;--still-pad:0.05" loading="lazy" decoding="async"></picture></div>
           </div>
         </div>
         <div class="grid showcase-grid">
@@ -500,7 +499,7 @@
             <h2 class="reveal">Everything you need to own your design</h2>
           </div>
           <div class="pcb-slot-wrapper">
-            <div class="pcb-slot" data-pcb-slot="deliverables" data-pcb-model="pcb" data-pcb-rx="64" data-pcb-spin="-12" data-pcb-ry="360" data-pcb-rz="0" data-pcb-explode="0" data-pcb-fit="0.86" data-pcb-opacity="1" aria-hidden="true"></div>
+            <div class="pcb-slot" data-pcb-slot="deliverables" data-pcb-model="pcb" data-pcb-rx="64" data-pcb-spin="-12" data-pcb-ry="360" data-pcb-rz="0" data-pcb-explode="0" data-pcb-fit="0.86" data-pcb-opacity="1" aria-hidden="true"><picture><img class="pcb-poster" data-still="deliverables" data-pcb-camera="4.999 0.789 0.000" src="images/stills/deliverables.webp?v=1" alt="" width="787" height="535" style="--fit:0.86;--still-pad:0.05" loading="lazy" decoding="async"></picture></div>
           </div>
         </div>
         <div class="grid grid-2 deliverables-grid">
@@ -576,7 +575,7 @@
             <h2 class="reveal">A process built on trust and clarity</h2>
           </div>
           <div class="pcb-slot-wrapper">
-            <div class="pcb-slot" data-pcb-slot="process" data-pcb-model="chip" data-pcb-rx="58" data-pcb-spin="18" data-pcb-ry="0" data-pcb-rz="0" data-pcb-explode="1" data-pcb-fit="0.84" data-pcb-opacity="1" aria-hidden="true"></div>
+            <div class="pcb-slot" data-pcb-slot="process" data-pcb-model="chip" data-pcb-rx="58" data-pcb-spin="18" data-pcb-ry="0" data-pcb-rz="0" data-pcb-explode="1" data-pcb-fit="0.84" data-pcb-opacity="1" aria-hidden="true"><picture><img class="pcb-poster" data-still="process" data-pcb-camera="6.608 -1.043 0.000" src="images/stills/process.webp?v=1" alt="" width="595" height="573" style="--fit:0.84;--still-pad:0.05" loading="lazy" decoding="async"></picture></div>
           </div>
         </div>
         <ol class="timeline">
@@ -723,7 +722,7 @@
   <script src="js/main.js?v=4"></script>
   <script type="module">
     if (document.documentElement.classList.contains("pcb")) {
-      import("./js/pcb3d.js?v=3").catch(function () { document.documentElement.classList.add("pcb-failed"); });
+      import("./js/pcb3d.js?v=4").catch(function () { document.documentElement.classList.add("pcb-failed"); });
     }
   </script>
 </body>
