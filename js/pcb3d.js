@@ -16,7 +16,7 @@
  * info() (last known) }, html.pcb-live after the first frame, html.pcb-failed on any failure.
  * ?pcbdebug HUD, ?pcbposter (no float or tilt: for rendering the still), ?pcbinline (no worker).
  */
-import { readSlots, slotModels } from './pcb/slots.js?v=3';
+import { readSlots, slotModels } from './pcb/slots.js?v=4';
 
 const html = document.documentElement;
 const params = new URLSearchParams(location.search);
@@ -45,6 +45,17 @@ const api = (window.SantronicaPCB = {
   isSettled: () => settled,
   info: () => lastInfo,
 });
+
+// Once the live scene shows, the section stages' stills are never seen again (the hero's stays: it
+// is the hero image if the 3D fails later, when the section stages collapse). Hide them once they
+// have faded (.pcb-live .pcb-poster in css/sections.css: gone after 1.2 s), so lazy ones further
+// down aren't downloaded as the visitor scrolls. Their cameras stay readable (slots.js).
+const STILLS_GONE_MS = 1300;
+function retireStills() {
+  setTimeout(() => {
+    for (const img of document.querySelectorAll('.pcb-slot-wrapper .pcb-poster')) img.hidden = true;
+  }, STILLS_GONE_MS);
+}
 
 function fail(msg) {
   if (!html.classList.contains('pcb-failed')) console.warn('[pcb] disabled:', msg);
@@ -83,7 +94,7 @@ const envFor = (worker) => ({
 function onMessage(m) {
   switch (m && m.t) {
     case 'opacity': canvas.style.opacity = String(m.v); break;
-    case 'live': html.classList.add('pcb-live'); api.ready = true; send({ t: 'shown' }); break;
+    case 'live': html.classList.add('pcb-live'); api.ready = true; send({ t: 'shown' }); retireStills(); break;
     case 'settled': settled = !!m.v; break;
     case 'state': lastInfo = m.info; break;
     case 'reply': {
@@ -104,14 +115,14 @@ async function startInline() {
   const cv = freshCanvas();
   // The textures draw text in Geist: wait for the page's fonts (briefly).
   if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 1500))]);
-  const { createEngine } = await import('./pcb/engine.js?v=3');
+  const { createEngine } = await import('./pcb/engine.js?v=4');
   const engine = createEngine({ canvas: cv, env: envFor(false), post: onMessage });
   connect((m) => engine.handle(m));
 }
 
 function startWorker() {
   let worker;
-  try { worker = new Worker(new URL('./pcb/worker.js?v=3', import.meta.url), { type: 'module' }); }
+  try { worker = new Worker(new URL('./pcb/worker.js?v=4', import.meta.url), { type: 'module' }); }
   catch (err) { return false; }
   api.mode = 'worker';
   let fellBack = false;
