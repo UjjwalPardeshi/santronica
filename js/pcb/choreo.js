@@ -15,7 +15,7 @@
  * Angles are interpolated as numbers so authored paths (full turns, flips) stay exact.
  */
 import * as THREE from '../vendor/three/three.module.min.js';
-import { CAMERA_DISTANCE } from './scene.js?v=3';
+import { CAMERA_DISTANCE } from './scene.js?v=4';
 
 const D2R = Math.PI / 180;
 const Y_AXIS = new THREE.Vector3(0, 1, 0);

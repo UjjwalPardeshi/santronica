@@ -19,7 +19,7 @@ async function loadFonts() {
   await Promise.race([Promise.allSettled(loads), new Promise((r) => setTimeout(r, 3000))]);
 }
 
-const enginePromise = import('./engine.js?v=3');
+const enginePromise = import('./engine.js?v=4');
 const fontsPromise = loadFonts();
 
 let engine = null;

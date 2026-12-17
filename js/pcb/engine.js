@@ -7,7 +7,7 @@
  * its work can hold up the page's scrolling or input (pcb3d.js decides where it runs). On the main
  * thread the same boot runs as many short tasks instead.
  *
- * Boot, all while the canvas is still invisible (the hero shows its still image meanwhile):
+ * Boot, all while the canvas is still invisible (every slot shows its still image meanwhile):
  * renderer, studio environment, models (one per task, the board's textures one channel per task),
  * texture uploads, shader programs (compiled in the background where the driver can, and waited
  * for without blocking), then one hidden frame per object so the shadow shaders and geometry
@@ -20,13 +20,14 @@
  * fail {msg, context} (context: no WebGL context could be made here).
  */
 import * as THREE from '../vendor/three/three.module.min.js';
-import { createStage, naturalViewPx, STILL_CAMERA } from './scene.js?v=3';
+import { createStage, naturalViewPx } from './scene.js?v=4';
 import { PcbModel } from './board.js?v=3';
 import { boardTextureJobs } from './textures.js?v=3';
-import { Choreo, poseQuaternion, ANGLES } from './choreo.js?v=3';
+import { Choreo, poseQuaternion, ANGLES } from './choreo.js?v=4';
 import { Spring } from './spring.js?v=3';
 import { Ensemble } from './ensemble.js?v=3';
 import { COMPOSITES } from './cast.js?v=3';
+import { unifyMaterials } from './unify.js?v=4';
 
 // Yield to the event loop between steps: scheduler.yield() where there is one (no 4 ms timer clamp,
 // and on the main thread input and rendering still go first), else a zero timeout.
@@ -42,10 +43,10 @@ const raf = typeof requestAnimationFrame === 'function' ? (f) => requestAnimatio
 const caf = typeof cancelAnimationFrame === 'function' ? (id) => cancelAnimationFrame(id) : (id) => clearTimeout(id);
 
 // The idle float and the pointer tilt fade in over FLOAT_RAMP seconds, starting FLOAT_DELAY seconds
-// after the page shows the live scene (html.pcb-live, reported back as 'shown'): by then the hero
-// still has faded out (0.8 s delay + 0.4 s, see .pcb-poster in sections.css), so the live scene
-// takes over from it exactly where the still left off. The camera then eases from the still's to
-// the window's own (see STILL_CAMERA in scene.js).
+// after the page shows the live scene (html.pcb-live, reported back as 'shown'): by then the stills
+// have faded out (0.8 s delay + 0.4 s, see .pcb-poster in sections.css), so the live scene takes
+// over from the still it appeared under exactly where it left off. The camera then eases from that
+// still's camera (data-pcb-camera on its image, see slots.js) to the window's own.
 const FLOAT_DELAY = 1.35;
 const FLOAT_RAMP = 2;
 
@@ -166,6 +167,7 @@ export function createEngine({ canvas, post, env }) {
       }
     }
     if (!models.pcb) throw new Error('board model failed to build');
+    unifyMaterials(Object.values(models).map((m) => m.group)); // fewer shader programs, same pixels
 
     // ---- textures to the GPU, one per task
     for (const model of Object.values(models)) for (const tex of texturesOf(model.group)) { R.initTexture(tex); await nextTask(); }
@@ -226,30 +228,42 @@ export function createEngine({ canvas, post, env }) {
     const amp = () => (POSTER || shownAt === null ? 0 : smoother(clamp01((sinceShown() - FLOAT_DELAY) / FLOAT_RAMP)));
 
     // Camera: the window's own (axis at the viewport's centre, naturalViewPx), or, while the scene
-    // takes over from the hero still, the still's (STILL_CAMERA, relative to the hero's fitted box).
-    // `take` blends between them: 1 at the first frame over the hero, easing to 0 once the still
-    // has gone (FLOAT_DELAY) or as soon as the object leaves the hero. ?pcbposter holds the still's
-    // camera on the hero and the window's own elsewhere.
+    // takes over from a slot's still, that still's camera (data-pcb-camera: relative to the slot's
+    // fitted box, so it is the same view at any size). `take` blends between them: 1 at the first
+    // frame when the object rests in a slot with a still, easing to 0 once the stills have gone
+    // (FLOAT_DELAY) or as soon as the object leaves that slot. ?pcbposter holds each slot's still
+    // camera while the object rests there (that is how the stills are rendered).
     const take = new Spring(0, 1.2);
-    let taking = false;
-    // Resting in the hero slot (before its flight to the next slot starts).
-    const onHero = () => { const l = choreo.last; return !!(l.pair && l.pair[0] === 'hero' && l.e === 0); };
+    let takeSlot = null; // name of the slot whose still camera is in use
+    /** The slot the object rests in (before its flight to the next one starts), or null mid-flight. */
+    const restingSlot = () => {
+      const l = choreo.last;
+      if (!l.pair) return null;
+      const name = l.e === 0 ? l.pair[0] : l.e === 1 ? l.pair[l.pair.length - 1] : null;
+      return name ? choreo.slots.find((s) => s.name === name) || null : null;
+    };
     const stepTake = (dt) => {
-      if (!taking) return;
-      take.target = onHero() && (POSTER || sinceShown() < FLOAT_DELAY) ? 1 : 0;
-      if (POSTER) take.snap(); else take.step(dt);
-      if (!POSTER && take.target === 0 && take.value < 0.0005) { taking = false; take.value = 0; take.snap(); }
+      const rest = restingSlot();
+      if (POSTER) {
+        takeSlot = rest && rest.still ? rest.name : null;
+        take.target = takeSlot ? 1 : 0; take.snap();
+        return;
+      }
+      if (!takeSlot) return;
+      take.target = rest && rest.name === takeSlot && sinceShown() < FLOAT_DELAY ? 1 : 0;
+      take.step(dt);
+      if (take.target === 0 && take.value < 0.0005) { takeSlot = null; take.value = 0; take.snap(); }
     };
     const applied = { px: -1, x: NaN, y: NaN };
     const syncView = (force) => {
       let px = naturalViewPx(view.vh), ax = view.vw / 2, ay = view.vh / 2;
       const k = clamp01(take.value);
-      const hero = k > 0 ? choreo.slots.find((s) => s.name === 'hero') : null;
-      if (hero) {
-        const F = hero.bw * hero.s; // the hero's fitted width, CSS px
-        px += (STILL_CAMERA.distance * F - px) * k;
-        ax += (hero.cx - view.sx - STILL_CAMERA.x * F - ax) * k;
-        ay += (hero.cy - view.sy - STILL_CAMERA.y * F - ay) * k;
+      const slot = k > 0 && takeSlot ? choreo.slots.find((s) => s.name === takeSlot) : null;
+      if (slot && slot.still) {
+        const F = slot.bw * slot.s, cam = slot.still; // the object's fitted width there, CSS px
+        px += (cam.distance * F - px) * k;
+        ax += (slot.cx - view.sx - cam.x * F - ax) * k;
+        ay += (slot.cy - view.sy - cam.y * F - ay) * k;
       }
       const refit = force || Math.abs(px - applied.px) > 0.01;
       if (!refit && Math.abs(ax - applied.x) < 0.01 && Math.abs(ay - applied.y) < 0.01) return;
@@ -352,7 +366,7 @@ export function createEngine({ canvas, post, env }) {
       if (now - hudT < 500) return;
       const fps = Math.round((frames * 1000) / (now - hudT)); frames = 0; hudT = now;
       const c = choreo.last;
-      post({ t: 'hud', text: `mode  ${env.worker ? 'worker' : 'inline'}\npair  ${c.pair ? c.pair.join(' → ') : '-'}\nshow  ${shown}\nt     ${c.t.toFixed(3)}\nfps   ${fps}\ndpr   ${dpr}\ncalls ${R.info.render.calls}  tris ${R.info.render.triangles}\ntake  ${take.value.toFixed(3)}  float ${amp().toFixed(3)}  shown ${sinceShown().toFixed(2)}s` });
+      post({ t: 'hud', text: `mode  ${env.worker ? 'worker' : 'inline'}\npair  ${c.pair ? c.pair.join(' → ') : '-'}\nshow  ${shown}\nt     ${c.t.toFixed(3)}\nfps   ${fps}\ndpr   ${dpr}\ncalls ${R.info.render.calls}  tris ${R.info.render.triangles}\ntake  ${take.value.toFixed(3)} (${takeSlot || '-'})  float ${amp().toFixed(3)}  shown ${sinceShown().toFixed(2)}s` });
     };
 
     let rafId = 0, loop = false, last = performance.now(), firstFrame = true, lost = false, wasSettled = null, tick = 0;
@@ -407,7 +421,7 @@ export function createEngine({ canvas, post, env }) {
       if (msg.t === 'snap' && !lost) {
         layout(); setTargets();
         stepTake(0);
-        if (taking) take.snap();
+        if (takeSlot) take.snap();
         syncView(true); setTargets();
         const t = choreo.target(view.sx, view.sy, view.vw, view.vh);
         if (t && has(t.model) && t.model !== shown) { cast.show(t.model); shown = t.model; sp.opacity.target = t.opacity; }
@@ -421,13 +435,14 @@ export function createEngine({ canvas, post, env }) {
     // ---- first frame
     layout();
     const t0 = setTargets();
-    // Over the hero, the still image is showing exactly this pose, seen by STILL_CAMERA: appear the
-    // same, at full size and opacity, underneath it, so the hand-over can't be seen. Anywhere else,
-    // materialise: start a little small and transparent, and settle with the springs.
-    const overHero = !!(t0 && onHero());
-    if (overHero) { taking = true; take.target = 1; take.snap(); syncView(true); setTargets(); }
+    // Resting in a slot with a still, that still is showing exactly this pose, seen by its camera:
+    // appear the same, at full size and opacity, underneath it, so the hand-over can't be seen.
+    // Mid-flight, materialise: start a little small and transparent, and settle with the springs.
+    const rest = t0 ? restingSlot() : null;
+    const underStill = !!(rest && rest.still);
+    if (underStill) { takeSlot = rest.name; take.target = 1; take.snap(); syncView(true); setTargets(); }
     snapAll();
-    if (!overHero) { sp.s.value *= 0.92; sp.opacity.value = 0; }
+    if (!underStill) { sp.s.value *= 0.92; sp.opacity.value = 0; }
     apply();
     mark('ready');
 
