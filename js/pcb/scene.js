@@ -13,20 +13,18 @@ export const FOV = 24;
  * with the viewport's height, so perspective is a touch stronger in short windows.
  */
 export const naturalViewPx = (vh) => vh / (2 * Math.tan((FOV * Math.PI) / 360));
-/**
- * The camera the hero still is rendered with (?pcbposter, tools/render-hero-still.py), measured in
- * widths of the hero's fitted box (F): the viewer `distance` from the page, and where the camera's
- * axis meets the page, `x` / `y` left of / above the box's centre. Being relative to the box, the
- * view is the same at any size, so the live scene can use it while it takes over from the still
- * (they match in any window, on any device) before easing to the window's own camera (engine.js).
- * Close to a typical desktop's own camera, so that ease is slight. Re-render the still if changed.
- */
-export const STILL_CAMERA = { distance: 3.1, x: 0.52, y: 0.03 };
 
 export function createStage(canvas, { dpr }) {
+  // The context is made here, not by three.js, so a browser without WebGL 2 on this canvas (Safari
+  // in a worker, a blocked GPU) is a quiet error the page can fall back from, not a console error.
   // 'default', not 'high-performance': asking for the fast GPU makes dual-GPU laptops switch
   // graphics cards, which can hitch the whole screen. The integrated GPU draws this at 60 fps.
-  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true, powerPreference: 'default' });
+  const context = canvas.getContext('webgl2', {
+    alpha: true, antialias: true, depth: true, stencil: false, premultipliedAlpha: true,
+    preserveDrawingBuffer: false, powerPreference: 'default', failIfMajorPerformanceCaveat: false,
+  });
+  if (!context) throw new Error('WebGL 2 is not available on this canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, context, antialias: true, alpha: true });
   renderer.setClearColor(0x000000, 0);
   renderer.setPixelRatio(dpr);
   renderer.outputColorSpace = THREE.SRGBColorSpace;
