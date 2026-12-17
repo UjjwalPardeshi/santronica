@@ -1,0 +1,29 @@
+# Fails when the 3D stills (images/stills/*.webp) are out of date: something they are rendered from
+# changed (js/pcb, js/vendor/three, fonts, a slot's data-pcb-* attributes or the palette) and
+# tools/render-stills.py was not re-run. The check only compares fingerprints: no browser, a second.
+# Fix a red run locally: serve the repo, run python3 tools/render-stills.py, commit what it changes.
+name: stills
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: stills-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  fresh:
+    name: 3D stills match the scene
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check the stills' fingerprint
+        run: python3 tools/render-stills.py --check
