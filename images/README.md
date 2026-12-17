@@ -15,7 +15,7 @@ it in this folder, done. No code changes needed.
 | `lab-testing.jpg` | Engineer at test bench | Your lab/workbench (scope, soldering station) | "Why Us" section, large photo |
 | `electronics-assembly.jpg` | Hands assembling a power board | Your team assembling/testing a board | "Why Us" section, small overlay photo |
 | `og-preview.jpg` | PCB macro, 1200×630 | A branded 1200×630 social-share card | Link previews (WhatsApp/LinkedIn/etc.) |
-| `hero-suite.webp` | Render of the site's own 3D hero line-up (field device, board, FPGA, laptop, phone) | Not a photo — keep it. Re-render it with `tools/render-hero-still.py` if a 3D model, the hero composite (js/pcb/cast.js), the hero pose or the hero layout changes, and bump its `?v=` in index.html | Hero, until the live 3D scene appears, and as the hero image when 3D is off |
+| `stills/*.webp` | Renders of the site's own 3D objects: one per 3D slot (hero line-up, chip, board, laptop and phone, field device), and for the slots that show on tablets and phones a `-medium` and a `-narrow` version seen as those windows see them | Not photos — keep them. After changing anything the 3D scene draws (a model, js/pcb/*, a slot's data-pcb-* attributes, the palette), serve the repo and run `python3 tools/render-stills.py`: it re-renders them, rewrites each slot's `<picture>` in index.html, and bumps a still's `?v=` only if it changed. The GitHub check (`render-stills.py --check`) fails until you do | Each 3D slot, until the live 3D scene appears; the hero's stays as the hero image when 3D is off |
 
 ## Replacement tips
 
