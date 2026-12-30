@@ -1,0 +1,34 @@
+# Fails when a change would hurt how search engines and AI answer engines index, understand or
+# quote the page: title and description lengths, canonical, robots meta and robots.txt, sitemap,
+# share image, JSON-LD (valid, no invented facts, FAQPage equal to the visible FAQ), dead #links,
+# the IndexNow key file, and 404.html. No browser, standard library only, a second.
+# Fix a red run locally: python3 tools/seo-check.py lists every problem.
+name: seo
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: seo-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: page is ready for search and answer engines
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the checks themselves
+        run: |
+          python3 tools/test_seo_check.py
+          python3 tools/test_indexnow.py
+      - name: Check the site files
+        run: python3 tools/seo-check.py

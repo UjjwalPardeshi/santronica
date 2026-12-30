@@ -2,6 +2,7 @@
 # Fails on any console error, uncaught page error, failed request or HTTP 4xx/5xx response.
 # Requests to formsubmit.co are blocked on purpose: the form is never submitted by this test.
 # Playwright is pinned to 1.64.0 (released 2026-10-07).
+# The seo job checks what the live site serves for search and answer engines (tools/seo-check.py).
 name: site-smoke
 
 on:
@@ -101,3 +102,14 @@ jobs:
           console.log('site smoke test passed: no console errors, page errors or failed requests');
           EOF
           node smoke.mjs
+
+  seo:
+    name: live site is ready for search and answer engines
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Check https://santronica.com
+        run: python3 tools/seo-check.py --base https://santronica.com
