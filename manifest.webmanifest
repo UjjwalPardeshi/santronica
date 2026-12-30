@@ -1,7 +1,11 @@
 {
+  "id": "/",
   "name": "Santronica",
   "short_name": "Santronica",
+  "description": "Electronics, PCB, FPGA and embedded software design, mobile and web apps, and IEC 60079 intrinsic safety consulting.",
+  "lang": "en",
   "start_url": "/",
+  "scope": "/",
   "display": "browser",
   "background_color": "#FFFFFF",
   "theme_color": "#FFFFFF",
