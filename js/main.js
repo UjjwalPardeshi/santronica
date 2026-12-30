@@ -97,11 +97,16 @@
     });
   }
 
-  /* ---------- Stat counters ---------- */
+  /* ---------- Stat counters ----------
+     Crawlers and automated browsers never see the count-up, so a snapshot taken mid-animation
+     can't read "0+ engineers". Same test as the inline script in index.html that zeroes them. */
+  var countUp = !prefersReducedMotion && !navigator.webdriver &&
+    !/bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent);
+
   function animateCount(el) {
     var target = parseInt(el.getAttribute("data-count"), 10);
     if (isNaN(target)) return;
-    if (prefersReducedMotion) {
+    if (!countUp) {
       el.textContent = String(target);
       return;
     }

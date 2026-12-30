@@ -147,8 +147,8 @@
             <span class="stat-label">Certified Engineers</span>
           </div>
         </div>
-        <!-- The markup holds the real figures for crawlers and no-JS readers; with JS (and motion allowed) they start at 0 and main.js counts up. -->
-        <script>(function () { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; var n = document.querySelectorAll(".stat-num[data-count]"); for (var i = 0; i < n.length; i++) { n[i].textContent = "0"; } })();</script>
+        <!-- The markup holds the real figures for crawlers and no-JS readers. With JS, motion allowed and a person browsing (not a crawler or automated browser, which keep the figures), they start at 0 and main.js counts up. -->
+        <script>(function () { if (window.matchMedia("(prefers-reduced-motion: reduce)").matches || navigator.webdriver || /bot|crawl|spider|slurp|lighthouse/i.test(navigator.userAgent)) return; var n = document.querySelectorAll(".stat-num[data-count]"); for (var i = 0; i < n.length; i++) { n[i].textContent = "0"; } })();</script>
         <div class="container hero-standards reveal">
           <p class="standards-label" id="standardsLabel">Compliance and standards expertise</p>
           <ul class="hero-badges" aria-labelledby="standardsLabel">
@@ -703,6 +703,6 @@
     </div>
   </footer>
 
-  <script src="js/main.js?v=4"></script>
+  <script src="js/main.js?v=5"></script>
 </body>
 </html>
