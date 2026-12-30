@@ -7,8 +7,8 @@
  * Model space in mm. Front (window) = +Y, top = -Z.
  */
 import * as THREE from '../../vendor/three/three.module.min.js';
-import { RoundedBoxGeometry } from '../../vendor/three/addons/RoundedBoxGeometry.js?v=3';
-import { makeCanvas } from '../canvas.js?v=3';
+import { RoundedBoxGeometry } from '../../vendor/three/addons/RoundedBoxGeometry.js';
+import { makeCanvas } from '../canvas.js';
 
 const BEVEL = 1.5;
 const BODY_Y = [-30, 20];        // housing tube: back face to lid seat
@@ -219,7 +219,7 @@ function instanced(geo, mat, positions, { cast = true, receive = true } = {}) {
 /* ------------------------------------------------------------ model */
 export class DeviceModel {
   constructor({ texRes = 2048, anisotropy = 8 } = {}) {
-    this.group = new THREE.Group();          // scaled/rotated by the site
+    this.group = new THREE.Group();          // posed by the renderer (tools/render-images)
     this.lastExplode = -1;
     this._mats = [];
     this._texs = [];

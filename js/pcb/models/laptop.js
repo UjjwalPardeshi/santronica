@@ -7,8 +7,8 @@
  * faces +Z at pose rx=0.
  */
 import * as THREE from '../../vendor/three/three.module.min.js';
-import { RoundedBoxGeometry } from '../../vendor/three/addons/RoundedBoxGeometry.js?v=3';
-import { makeCanvas } from '../canvas.js?v=3';
+import { RoundedBoxGeometry } from '../../vendor/three/addons/RoundedBoxGeometry.js';
+import { makeCanvas } from '../canvas.js';
 
 const BASE = { w: 304, d: 212, h: 14, r: 3.2 };
 const LID = { w: 304, len: 212, t: 6, r: 2.2 };
@@ -206,7 +206,7 @@ function paintScreen(canvas) {
 /* ------------------------------------------------------------ model */
 export class LaptopModel {
   constructor({ texRes = 2048, anisotropy = 8 } = {}) {
-    this.group = new THREE.Group();   // transformed by the site
+    this.group = new THREE.Group();   // posed by the renderer (tools/render-images)
     this.inner = new THREE.Group();   // shifted so the hull centre is the origin
     this.group.add(this.inner);
     this.lastExplode = -1;

@@ -6,8 +6,8 @@
  * revealing the bare silicon die on the substrate.
  */
 import * as THREE from '../../vendor/three/three.module.min.js';
-import { RoundedBoxGeometry } from '../../vendor/three/addons/RoundedBoxGeometry.js?v=3';
-import { makeCanvas } from '../canvas.js?v=3';
+import { RoundedBoxGeometry } from '../../vendor/three/addons/RoundedBoxGeometry.js';
+import { makeCanvas } from '../canvas.js';
 
 // Dimensions in mm.
 const SUB = 35, SUB_T = 1.2, SUB_R = 0.25;
@@ -169,7 +169,7 @@ function planeAt(size, y) {
 export class ChipModel {
   constructor({ texRes = 2048, anisotropy = 8 } = {}) {
     const t0 = performance.now();
-    this.group = new THREE.Group();                 // transformed by the site
+    this.group = new THREE.Group();                 // posed by the renderer (tools/render-images)
     this.root = new THREE.Group();
     this.root.position.y = -YC;                     // rest bounding-box centre -> origin
     this.group.add(this.root);

@@ -4,8 +4,8 @@
  * the board lies in X–Z, component side +Y, board top surface at y = 0.8 mm.
  */
 import * as THREE from '../vendor/three/three.module.min.js';
-import { RoundedBoxGeometry } from '../vendor/three/addons/RoundedBoxGeometry.js?v=3';
-import { PARTS, footprint, xf } from './layout.js?v=3';
+import { RoundedBoxGeometry } from '../vendor/three/addons/RoundedBoxGeometry.js';
+import { PARTS, footprint, xf } from './layout.js';
 
 const TOP = 0.8;
 const V = new THREE.Vector3(), Q = new THREE.Quaternion(), S = new THREE.Vector3(), UP = new THREE.Vector3(0, 1, 0);
@@ -99,7 +99,8 @@ function usbBack() {
 }
 
 function ecapCan() {
-  const pts = [[0, 5.9], [2.5, 5.9], [2.95, 5.84], [3.12, 5.66], [3.15, 5.3], [3.15, 4.75], [2.98, 4.6], [3.15, 4.45], [3.15, 1.2], [3.05, 1.02], [0, 1.02]]
+  // Profile from the bottom up: LatheGeometry faces point outward only in that order.
+  const pts = [[0, 1.02], [3.05, 1.02], [3.15, 1.2], [3.15, 4.45], [2.98, 4.6], [3.15, 4.75], [3.15, 5.3], [3.12, 5.66], [2.95, 5.84], [2.5, 5.9], [0, 5.9]]
     .map(([r, y]) => new THREE.Vector2(r, y));
   return new THREE.LatheGeometry(pts, 48);
 }

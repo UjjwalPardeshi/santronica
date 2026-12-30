@@ -4,8 +4,8 @@
  * top edge -Z. Explode floats the front glass off the frame and the back parts off the body.
  */
 import * as THREE from '../../vendor/three/three.module.min.js';
-import { RoundedBoxGeometry } from '../../vendor/three/addons/RoundedBoxGeometry.js?v=3';
-import { makeCanvas } from '../canvas.js?v=3';
+import { RoundedBoxGeometry } from '../../vendor/three/addons/RoundedBoxGeometry.js';
+import { makeCanvas } from '../canvas.js';
 
 const W = 71.5, H = 147, T = 7.8;   // body, mm
 const R = 10;                       // plan corner radius of the body
@@ -16,6 +16,8 @@ const GLASS_BEVEL = 0.2;
 const BEZEL_MM = 1.5;               // screen border inside the glass outline
 const PLATEAU = { size: 30, r: 7, h: 1.3 };
 const LENS_R = 6.2, LENS_GLASS_R = 4.9;
+const D2R = Math.PI / 180;
+const STAND = { w: 52, d: 22, contact: 0.3 };  // kickstand block (mm) and where it meets the back (fraction from the top)
 
 // Logical screen space, 390 units wide, matched to the glass aspect ratio.
 const LW = 390, LH = 808;
@@ -373,8 +375,12 @@ const _lensMat = new THREE.Matrix4();
 /* ----------------------------------------------------------------- model */
 
 export class PhoneModel {
-  constructor({ texRes = 2048, anisotropy = 8 } = {}) {
-    this.group = new THREE.Group();   // transformed by the site
+  /**
+   * stand: optional { tilt, yaw } (degrees), the lean a composite gives the phone (cast.js rotation
+   * [tilt, yaw, 0], 'YXZ'): adds a kickstand on the floor behind it, part of its hull.
+   */
+  constructor({ texRes = 2048, anisotropy = 8, stand = null } = {}) {
+    this.group = new THREE.Group();   // posed by the renderer (tools/render-images)
     this.body = new THREE.Group();    // centred on the hull by the constructor
     this.group.add(this.body);
     this.lastExplode = -1;
@@ -495,6 +501,8 @@ export class PhoneModel {
     let lo = Infinity, hi = -Infinity;
     for (let i = 1; i < raw.length; i += 3) { lo = Math.min(lo, raw[i]); hi = Math.max(hi, raw[i]); }
     this.body.position.y = -(lo + hi) / 2;
+    this.standPts = [];
+    if (stand) this.buildStand(stand);
     const pts0 = this.hull(0);
     let rad = 0;
     for (let i = 0; i < pts0.length; i += 3) rad = Math.max(rad, Math.hypot(pts0[i], pts0[i + 1], pts0[i + 2]));
@@ -512,11 +520,44 @@ export class PhoneModel {
     return pts;
   }
 
-  /** Points (model-space mm, flat [x, y, z, ...]) enclosing the phone at this explode amount. */
+  /**
+   * A kickstand for the given lean, in model space (the composite applies the lean). Worked out in
+   * the leaned frame, where it is an upright block standing on the floor, its top front edge under
+   * the phone's back STAND.contact of the way down from the top edge; then turned back.
+   */
+  buildStand({ tilt, yaw }) {
+    const R = new THREE.Quaternion().setFromEuler(new THREE.Euler(tilt * D2R, yaw * D2R, 0, 'YXZ'));
+    const Ri = R.clone().invert();
+    const body = this._hullRaw(0), oy = this.body.position.y, v = new THREE.Vector3();
+    let yBack = Infinity, yFloor = Infinity;
+    for (let i = 0; i < body.length; i += 3) {
+      yBack = Math.min(yBack, body[i + 1] + oy);
+      yFloor = Math.min(yFloor, v.set(body[i], body[i + 1] + oy, body[i + 2]).applyQuaternion(R).y);
+    }
+    const c = new THREE.Vector3(0, yBack, -H / 2 + STAND.contact * H).applyQuaternion(R);
+    const h = c.y - yFloor;
+    const centre = new THREE.Vector3(0, yFloor + h / 2, c.z - STAND.d / 2);
+    const g = new RoundedBoxGeometry(STAND.w, h, STAND.d, 3, 1.2);
+    const m = new THREE.MeshPhysicalMaterial({ color: 0x9aa1a9, metalness: 0.6, roughness: 0.38, clearcoat: 0.2, clearcoatRoughness: 0.4 });
+    const mesh = new THREE.Mesh(g, m);
+    mesh.name = 'stand';
+    mesh.quaternion.copy(Ri);
+    mesh.position.copy(centre.clone().applyQuaternion(Ri));
+    mesh.castShadow = mesh.receiveShadow = true;
+    this.group.add(mesh);
+    this.geos.push(g);
+    this.mats.push(m);
+    for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+      v.set((sx * STAND.w) / 2, (sy * h) / 2, (sz * STAND.d) / 2).add(centre).applyQuaternion(Ri);
+      this.standPts.push(v.x, v.y, v.z);
+    }
+  }
+
+  /** Points (model-space mm, flat [x, y, z, ...]) enclosing the phone (and its stand) at this explode amount. */
   hull(explode = 0) {
     const raw = this._hullRaw(explode), oy = this.body.position.y;
     for (let i = 1; i < raw.length; i += 3) raw[i] += oy;
-    return raw;
+    return raw.concat(this.standPts || []);
   }
 
   /** 0 = assembled, 1 = glass lifted 3.5 mm and back parts dropped 1.6 mm. Cheap no-op when unchanged. */

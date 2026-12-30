@@ -1,8 +1,7 @@
 /*
- * The cast: every model the page can show, plus composites (several models arranged together,
- * e.g. the hero's laptop + phone + board). Exactly one entry is on stage at a time, inside
- * `holder`, which the choreography moves, turns and scales. Entries are swapped only while the
- * canvas is faded out between two slots that ask for different models (see pcb3d.js).
+ * The cast: every model, plus composites (several models arranged together, e.g. the hero's
+ * laptop + phone + board). One entry is shown at a time, inside `holder`, which the renderer
+ * (tools/render-images) turns into the pose of the image it is making.
  *
  * A model is { group, radius, hull(explode), setExplode(e) } in model-space millimetres
  * (see PcbModel in board.js). A composite part turns a model (`rotation` [x, y, z] degrees: tilt about x, then turn about y),

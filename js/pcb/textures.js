@@ -7,8 +7,8 @@
  * channel lines up pixel-for-pixel.
  */
 import * as THREE from '../vendor/three/three.module.min.js';
-import { BOARD, PARTS, footprint, xf, TRACES, VIAS, KEEPOUTS, ISLANDS, IS_REGION, SILK_TEXT, TEST_POINTS, FIDUCIALS, LABEL } from './layout.js?v=3';
-import { makeCanvas } from './canvas.js?v=3';
+import { BOARD, PARTS, footprint, xf, TRACES, VIAS, KEEPOUTS, ISLANDS, IS_REGION, SILK_TEXT, TEST_POINTS, FIDUCIALS, LABEL } from './layout.js';
+import { makeCanvas } from './canvas.js';
 
 const FONT = '"Inter", "Helvetica Neue", Arial, sans-serif';
 
