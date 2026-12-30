@@ -174,13 +174,11 @@ p {
 .container {
   width: min(var(--container), 100% - 44px);
   margin-inline: auto;
-  /* Content paints above the floating PCB; section backgrounds paint below it. */
   position: relative;
   z-index: 1;
 }
 
-/* Sections stay non-positioned so their flat backgrounds render beneath the fixed .pcb-stage.
-   Spacing follows the screen height too, so short laptop screens don't get half-empty views. */
+/* Spacing follows the screen height too, so short laptop screens don't get half-empty views. */
 .section {
   padding: clamp(64px, min(9vw, 12vh), 120px) 0;
   padding: clamp(64px, min(9vw, 12svh), 120px) 0;
@@ -565,44 +563,6 @@ select {
   font-size: 14px;
   color: var(--text-2);
   min-height: 20px;
-}
-
-/* ---------- PCB Stage & Slots ---------- */
-.pcb-stage {
-  position: fixed;
-  inset: 0;
-  z-index: 0;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity 0.8s ease;
-}
-
-.pcb-live .pcb-stage {
-  opacity: 1;
-}
-
-.pcb-stage canvas {
-  display: block;
-  width: 100%;
-  height: 100%;
-}
-
-/* Debug mode */
-html.pcb-debug .pcb-slot {
-  outline: 1px dashed magenta;
-}
-
-html.pcb-debug .pcb-slot::after {
-  content: attr(data-pcb-slot);
-  position: absolute;
-  bottom: 4px;
-  left: 4px;
-  font-size: 10px;
-  color: magenta;
-  font-family: monospace;
-  background: white;
-  padding: 2px 4px;
-  border-radius: 2px;
 }
 
 /* ---------- Accessibility ---------- */

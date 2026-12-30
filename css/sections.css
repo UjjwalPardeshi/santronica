@@ -405,7 +405,6 @@
 /* ---------- Print Styles ---------- */
 @media print {
   .nav,
-  .pcb-stage,
   .pcb-slot-wrapper {
     display: none !important;
   }
@@ -503,27 +502,16 @@
   .hero-ctas {
     animation: none;
   }
-
-  .pcb-stage {
-    display: none !important;
-  }
 }
 
 /* ============================================================
-   Floating PCB — slot layout & choreography stages
-   (the board itself is drawn by js/pcb3d.js on the fixed .pcb-stage;
-    these boxes only tell it where to fly)
+   Object slots: the boxes beside the headings (and the hero's) that each show
+   one image of a product (images/objects, rendered by tools/render-images)
    ============================================================ */
 .pcb-slot {
   position: absolute;
   inset: 0;
   pointer-events: none;
-}
-
-/* A still's padding reaches past its slot, and on phones past the window (full-width slots).
-   Clip it at the window's edges, as the live canvas is, so it can't widen the page. */
-main {
-  overflow-x: clip;
 }
 
 .pcb-slot-wrapper,
@@ -552,8 +540,8 @@ main {
 .container > .pcb-head--flip > .pcb-slot-wrapper {
   order: -1;
 }
-/* The stage is as tall as the heading beside it (no hole under a short heading), with a floor
-   so the board stays a good size. The board may spill a little into the space around the row. */
+/* The slot is as tall as the heading beside it (no hole under a short heading), with a floor
+   so the object stays a good size. Its image may spill a little into the space around the row. */
 .pcb-head > .pcb-slot-wrapper {
   align-self: stretch;
   min-height: clamp(200px, min(20vw, 34vh), 260px);
@@ -563,7 +551,7 @@ main {
   inset: -10% 0;
 }
 
-/* Hero: headline left, the board large on the right. */
+/* Hero: headline left, the product line-up large on the right. */
 @media (min-width: 1025px) {
   .hero-inner {
     width: min(1200px, 100% - 44px);
@@ -587,7 +575,7 @@ main {
   }
 }
 
-/* Tablet & phone: single column. Only a few sections keep a stage for the board. */
+/* Tablet & phone: single column. Only the hero and the --stage slots keep their image. */
 @media (max-width: 1024px) {
   .container > .pcb-head,
   .container > .pcb-head--flip {
@@ -613,41 +601,19 @@ main {
   }
 }
 
-/* Stills: in every slot, the live scene's own render (tools/render-stills.py; a <picture> with one
-   per kind of window) of the box the object is fitted to (--fit of the slot, centred; the slot's
-   data-pcb-fit) plus --still-pad of that box on every side, as far as perspective pushes the
-   nearest objects (the script writes both on each <img>). Placed on that same padded box, a still
-   lands where the live scene draws, so the swap from still to live can't be seen. They cover the
-   canvas while it fades in, then step aside (js/pcb3d.js hides the section ones once faded);
-   without a live scene (no JS, reduced motion, no WebGL, failure) the hero's stays as the hero
-   image and the section stages collapse. */
-.pcb-poster {
-  --fit: 0.9;
-  --still-pad: 0.1;
+/* The slot's image: centred in the slot, --fit of its size (written on each <img> by the render
+   script), scaled down to fit whole. The images have a clear background with the object's shadow. */
+.slot-img {
   position: absolute;
-  left: calc(50% - 50% * var(--fit) * (1 + 2 * var(--still-pad)));
-  top: calc(50% - 50% * var(--fit) * (1 + 2 * var(--still-pad)));
-  width: calc(100% * var(--fit) * (1 + 2 * var(--still-pad)));
-  height: calc(100% * var(--fit) * (1 + 2 * var(--still-pad)));
+  left: 50%;
+  top: 50%;
+  translate: -50% -50%;   /* centred even when --fit makes it wider than the slot */
+  width: calc(100% * var(--fit, 1));
+  height: calc(100% * var(--fit, 1));
   max-width: none;
   object-fit: contain;
   pointer-events: none;
   user-select: none;
-}
-.pcb-live .pcb-poster {
-  opacity: 0;
-  visibility: hidden;
-  transition: opacity 0.4s ease 0.8s, visibility 0s linear 1.2s;
-}
-
-/* No live board (reduced motion, no WebGL, failure): collapse the empty stages. */
-.pcb-off .pcb-slot-wrapper,
-.pcb-failed .pcb-slot-wrapper {
-  display: none;
-}
-.pcb-off .container > .pcb-head,
-.pcb-failed .container > .pcb-head {
-  grid-template-columns: 1fr;
 }
 
 @media (min-width: 1025px) {

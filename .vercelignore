@@ -6,3 +6,6 @@ rqa/
 .github/
 images/README.md
 tools/
+# 3D model sources: the site shows images rendered from them (tools/render-images), not the models
+js/pcb/
+js/vendor/

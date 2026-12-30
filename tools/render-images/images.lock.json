@@ -1,0 +1,113 @@
+{
+  "images": {
+    "hero": {
+      "files": {
+        "images/objects/hero-640.webp": "857b49741d3b985c4408de40132a3a8b4379fc1a2a901aac792092f890d5dee6",
+        "images/objects/hero-960.webp": "d89f52efc7b08d920a6d9a654c659e588f3c48c56f29031a83821b35ff70e94e",
+        "images/objects/hero-1280.webp": "200ade44693bebfcbde2e25ad52b620aaf39be2e036283de6fcc662e51e4be3c",
+        "images/objects/hero-1600.webp": "4c1847a9cf1c5a957617cf80392a8ba804702db999756355e40a6d131869fc2a"
+      },
+      "aspect": [
+        2000,
+        1322
+      ],
+      "version": 3,
+      "inputs": "b0e89484be175f0efa5de96b2fe8e9243ea29d201e7494187b8845e242cbc1a1"
+    },
+    "why": {
+      "files": {
+        "images/objects/why-400.webp": "e6e2ebc58b3e532e59957d1ebab94274948bc5ca162290bcced69b321b860daf",
+        "images/objects/why-640.webp": "e3ee320deeeaebefcf2a593bd3371dfe8981fc9301f86a19b95e66551f488429",
+        "images/objects/why-800.webp": "ed474daf282bd6793cf4ed6427a2f2f1d86f9edfa24ba03ad3bb0b32d62e2a9a"
+      },
+      "aspect": [
+        1100,
+        988
+      ],
+      "version": 3,
+      "inputs": "b0e89484be175f0efa5de96b2fe8e9243ea29d201e7494187b8845e242cbc1a1"
+    },
+    "services": {
+      "files": {
+        "images/objects/services-480.webp": "d8c0bc9b5bea527c530cffbfa95856acbe151acc962ea07fe5fae42e36cf7833",
+        "images/objects/services-720.webp": "62e26bd68a08c5931fe9e8610b94e44ddb9a58487ca5f77fbe67dbe998cd0346",
+        "images/objects/services-960.webp": "5f092f9e347c60c406ee620e33c88bf96e9791f46d2cd653e9e6e03914b016ba",
+        "images/objects/services-1280.webp": "6223ad79ced86f7201fb2e8a2da0bc52be3c5f779db4eed0e0a6183c5dde3b4c"
+      },
+      "aspect": [
+        1600,
+        1029
+      ],
+      "version": 3,
+      "inputs": "b0e89484be175f0efa5de96b2fe8e9243ea29d201e7494187b8845e242cbc1a1"
+    },
+    "software": {
+      "files": {
+        "images/objects/software-480.webp": "8ddb805ba756f1e8733e81a6555f5bb7e3e78558a4d57486f2b5fd0f8e219bc5",
+        "images/objects/software-720.webp": "2a5c609356f2243dec361c07413d6ae2c82fbee8db3fd6df8c388aaf7fc697f7",
+        "images/objects/software-960.webp": "8d67708927ed176b6bfe5175371056d649ef9880ffc3e581be5d715adb358ab0",
+        "images/objects/software-1280.webp": "024617d24c4a9c36994ebef59598676bd09af91d516ce92be265fcb702738816"
+      },
+      "aspect": [
+        1600,
+        1089
+      ],
+      "version": 3,
+      "inputs": "b0e89484be175f0efa5de96b2fe8e9243ea29d201e7494187b8845e242cbc1a1"
+    },
+    "industries": {
+      "files": {
+        "images/objects/industries-400.webp": "286c1f3690985c56fc2d495c52344899d980ba36217fe9b8ab43ffe496f8a388",
+        "images/objects/industries-640.webp": "ee506e85c96ad2eb4c619a0621e0da0e9592b2625da2896f16c2d450775ac90f",
+        "images/objects/industries-800.webp": "db5e0d0f802c248451178e9e84b15f9d1881a3cc251a59e4f5ae15d3c3c6f26f"
+      },
+      "aspect": [
+        1100,
+        1223
+      ],
+      "version": 3,
+      "inputs": "b0e89484be175f0efa5de96b2fe8e9243ea29d201e7494187b8845e242cbc1a1"
+    },
+    "showcase": {
+      "files": {
+        "images/objects/showcase-480.webp": "e8493a44c4ec7c58adf02a573f684c661d9e2db03b71275152d5658ef7307d4f",
+        "images/objects/showcase-720.webp": "75d0a78d36a9f20ea75286bd437ffd52df985e0c348c511e1191af874ca2e2cc",
+        "images/objects/showcase-960.webp": "76fad3531f5bb7d3c8f300eb54b400cc44a51a065c67e629772ef3cde8f15973",
+        "images/objects/showcase-1280.webp": "50cd2fdf207899df9c17f3ffe1232e53dc077284a9503c86086898281d8e2d3b"
+      },
+      "aspect": [
+        1600,
+        1047
+      ],
+      "version": 3,
+      "inputs": "b0e89484be175f0efa5de96b2fe8e9243ea29d201e7494187b8845e242cbc1a1"
+    },
+    "deliverables": {
+      "files": {
+        "images/objects/deliverables-400.webp": "99916576830c80cfd9178d9348e382b24c09507eb6f129fbcd04fe13ae8c54a0",
+        "images/objects/deliverables-640.webp": "981e8e728e074088e61d9ad461dc14b44575292539ad5dd5202b81ea0a6ae0ae",
+        "images/objects/deliverables-800.webp": "54b5e07ef0f081703159726a16b8108aeffa044bc659cb2a0da12a61efdc16b0"
+      },
+      "aspect": [
+        1100,
+        799
+      ],
+      "version": 3,
+      "inputs": "b0e89484be175f0efa5de96b2fe8e9243ea29d201e7494187b8845e242cbc1a1"
+    },
+    "process": {
+      "files": {
+        "images/objects/process-400.webp": "e8c1c5ed3615c511a731bbad0e81748a92f3e9e4fe36f4b35cfd5acc98d819fb",
+        "images/objects/process-640.webp": "25355b144e9b3e9d0e68f55363895e9a075081db3b505a74c4a469fd6fc4314d",
+        "images/objects/process-800.webp": "bdf2d8ec82df1846ea8b7dc6c3f76e7bf92509b1fc8b3843e0f382895f23431e"
+      },
+      "aspect": [
+        1100,
+        907
+      ],
+      "version": 3,
+      "inputs": "b0e89484be175f0efa5de96b2fe8e9243ea29d201e7494187b8845e242cbc1a1"
+    }
+  },
+  "fingerprint": "ac0978e7cbe731d367b0f5577a5d253e8b4cb5ebb095a6974905a918e09442ae"
+}
