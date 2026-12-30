@@ -55,15 +55,7 @@ jobs:
           const FORM_BACKEND = /^https?:\/\/(?:[^/]*\.)?formsubmit\.co\.?(?::\d+)?\//;
 
           const problems = [];
-          const browser = await chromium.launch({
-            args: [
-              '--use-gl=angle',
-              '--use-angle=swiftshader',
-              '--enable-unsafe-swiftshader',
-              '--ignore-gpu-blocklist',
-              '--disable-checker-imaging',
-            ],
-          });
+          const browser = await chromium.launch();
           const context = await browser.newContext({ userAgent: 'santronica-smoke/1.0 (github-actions)' });
           await context.route(FORM_BACKEND, (route) => route.abort('blockedbyclient'));
           const page = await context.newPage();
