@@ -1,0 +1,35 @@
+# After each successful production deploy, tell the IndexNow search engines (Bing, Yandex, Naver,
+# Seznam, Yep) that https://santronica.com/ changed, so they recrawl it sooner. Google does not use
+# IndexNow; it reads sitemap.xml.
+# Vercel reports each deploy to GitHub as a deployment. A push to main makes both a "Production"
+# and a "Preview" one, so the job runs only for Production + success (GitHub compares these
+# strings case-insensitively; startsWith also covers a "Production – <project>" name); every
+# other deployment shows here as a skipped run.
+# After a manual (CLI) production deploy, run this by hand from the Actions tab.
+name: indexnow
+
+on:
+  deployment_status:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  submit:
+    name: tell IndexNow the home page changed
+    if: github.event_name == 'workflow_dispatch' || (github.event.deployment_status.state == 'success' && startsWith(github.event.deployment.environment, 'Production'))
+    # Job-level, so the skipped runs for Preview and in-progress events never take the slot (or cancel a waiting Production run).
+    concurrency:
+      group: indexnow
+      cancel-in-progress: false
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Test the submitter
+        run: python3 tools/test_indexnow.py
+      - name: Wait for the key on santronica.com, then submit
+        run: python3 tools/indexnow.py
